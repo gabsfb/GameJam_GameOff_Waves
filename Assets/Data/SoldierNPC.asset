@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f82de7db95b874b458a098e579fd3fd4, type: 3}
+  m_Name: SoldierNPC
+  m_EditorClassIdentifier: 
+  monsterName: 
+  moveSpeed: 10
+  attackDamage: 5
+  healthPoints: 50
+  attackSpeed: 0.3
+  attackRange: 0
+  cost: 0
+  icon: {fileID: 0}
+  level: 0
+  monsterPrefab: {fileID: 0}
