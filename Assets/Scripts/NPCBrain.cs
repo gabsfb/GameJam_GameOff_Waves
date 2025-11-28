@@ -98,7 +98,7 @@ public class NPCBrain : MonoBehaviour
         // Distribuir soldiers a los SubBrains
         yield return StartCoroutine(DistributeSoldiersToSubBrains());
 
-        yield return new WaitForSeconds(3f);
+        yield return new WaitForSeconds(0.5f);
 
 
         cameraController.HandlePositionByExternal(cameraPosition);

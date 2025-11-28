@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   monsterName: 
   moveSpeed: 10
-  attackDamage: 5
+  attackDamage: 3
   healthPoints: 50
   attackSpeed: 0.3
   attackRange: 0

@@ -291,8 +291,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentMode: 1
+  isAlternateAttack: 0
   currentTarget: {fileID: 0}
-  animator: {fileID: 0}
+  animator: {fileID: 1955658504637746221}
 --- !u!195 &6213876965258240316
 NavMeshAgent:
   m_ObjectHideFlags: 0

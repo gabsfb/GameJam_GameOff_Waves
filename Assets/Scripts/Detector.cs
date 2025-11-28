@@ -47,7 +47,7 @@ public class Detector : MonoBehaviour
     void Update()
     {
         // Clean up dead/destroyed targets more frequently
-        if(Time.frameCount % 30 == 0) // Every 30 frames (~0.5 seconds at 60fps)
+        if(Time.frameCount % 10 == 0) // Every 10 frames (~0.16 seconds at 60fps) - más frecuente para detectar IsAlive() = false
         {
             CleanupDetectedTargets();
         }
@@ -239,8 +239,22 @@ public class Detector : MonoBehaviour
         // Remove all invalid targets (destroyed, inactive, or dead)
         for(int i = detectedTargets.Count - 1; i >= 0; i--)
         {
-            if(!IsTargetValid(detectedTargets[i]))
+            Transform target = detectedTargets[i];
+            if(!IsTargetValid(target))
             {
+                string reason = "unknown";
+                if(target == null)
+                    reason = "destroyed/null";
+                else if(!target.gameObject.activeInHierarchy)
+                    reason = "inactive";
+                else
+                {
+                    IDamageable damageable = target.GetComponent<IDamageable>();
+                    if(damageable != null && !damageable.IsAlive())
+                        reason = "dead (IsAlive = false)";
+                }
+                
+                Debug.Log($"{gameObject.name}: Removing invalid target from detectedTargets - Reason: {reason}");
                 detectedTargets.RemoveAt(i);
                 removedAny = true;
             }
@@ -249,6 +263,7 @@ public class Detector : MonoBehaviour
         // If we removed targets and one was the closest, force update
         if(removedAny && !IsTargetValid(closestTarget))
         {
+            Debug.Log($"{gameObject.name}: Closest target became invalid, forcing update");
             needsClosestUpdate = true;
         }
     }

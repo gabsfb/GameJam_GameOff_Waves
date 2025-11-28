@@ -50,6 +50,7 @@ public class CanvasManager : MonoBehaviour
     [SerializeField] private int monsterCounter = 0;
     [SerializeField] private int soldierCounter = 0;
     [SerializeField] private int turnCounter = 1;
+    [SerializeField] private int turnEnergyGain = 7;
 
 
 
@@ -101,7 +102,7 @@ public class CanvasManager : MonoBehaviour
 
         if(turnCounterText != null)
         {
-            turnCounterText.text = turnCounter.ToString();
+            turnCounterText.text = "Waves: " + turnCounter.ToString();
         }
 
         GameManagerInitialize();
@@ -204,6 +205,8 @@ public class CanvasManager : MonoBehaviour
     public void OnTurnEnd()
     {
         // NPC BRAIN Do Reaparations
+        AddEnergy(turnEnergyGain);
+
         OnEndOfTurn?.Invoke();
 
         if(BrainMainTarget != null)
@@ -227,7 +230,8 @@ public class CanvasManager : MonoBehaviour
             BTNStart.EnablePanel();
         
         turnCounter++;
-        turnCounterText.text = turnCounter.ToString();
+        turnCounterText.text = "Waves: " + turnCounter.ToString();
+        
 
         OnPrepareTurn?.Invoke(); //Solo los soldados Se suscriben a esto... Mover a brains main y sub
     

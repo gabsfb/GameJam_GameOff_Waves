@@ -106,7 +106,7 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 5
+  m_Radius: 17
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &892852134207957054
 GameObject:
@@ -218,9 +218,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentMode: 0
+  isAlternateAttack: 0
   currentTarget: {fileID: 0}
   animator: {fileID: 1227792327165163821}
+  rollActivateRange: 20
+  rollSpeed: 20
   explosionPrefab: {fileID: 3255564418272665775, guid: e6666d3fc3014934ea35af9daa65cb21, type: 3}
+  navMeshSpeedReading: 3
 --- !u!1 &1631830212907259734
 GameObject:
   m_ObjectHideFlags: 0

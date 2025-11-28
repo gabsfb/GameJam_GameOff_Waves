@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f82de7db95b874b458a098e579fd3fd4, type: 3}
   m_Name: MonsterLv2
   m_EditorClassIdentifier: 
-  monsterName: Cucaracho
+  monsterName: Mosquitoes
   moveSpeed: 8
   attackDamage: 5
   healthPoints: 10
   attackSpeed: 0.3
   attackRange: 3
   cost: 5
-  icon: {fileID: 21300000, guid: b1bb34a69c9c2424081375577b889295, type: 3}
+  icon: {fileID: 21300000, guid: 85d3cf93407d6044baf36ce650389b8b, type: 3}
   level: 1
   monsterPrefab: {fileID: 9035095623026058061, guid: 8acae2b3963d8294da2c510a20b54431, type: 3}

@@ -23,6 +23,7 @@ public class MonsterController : MonoBehaviour, IPlaceable
     protected float attackRange;
     
     protected bool isAttacking = false;
+    public bool isAlternateAttack = false;
     protected Coroutine attackCoroutine;
 
     [SerializeField] protected Transform currentTarget;
@@ -302,13 +303,20 @@ public class MonsterController : MonoBehaviour, IPlaceable
             if(damageable != null)
             {
                 // Alternar entre AttackRight y AttackLeft
-                if(useRightAttack)
+                if(!isAlternateAttack)
                 {
-                    if(animator != null) animator.SetTrigger("AttackRight");
+                    if(animator != null) animator.SetTrigger("Attack");
                 }
                 else
                 {
-                    if(animator != null) animator.SetTrigger("AttackLeft");
+                    if(useRightAttack)
+                    {
+                        if(animator != null) animator.SetTrigger("AttackRight");
+                    }
+                    else
+                    {
+                        if(animator != null) animator.SetTrigger("AttackLeft");
+                    }
                 }
                 
                 // Cambiar para la próxima iteración

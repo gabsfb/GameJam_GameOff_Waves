@@ -134,11 +134,6 @@ public class NPCSoldier : MonoBehaviour
     {  
         while(currentTarget != null)
         {
-            //Debug.Log($"{this.name} ataco a {currentTarget.gameObject.name}");
-            //IDamageable damageable = currentTarget.GetComponent<IDamageable>();
- 
-            
-            // Crear y lanzar el proyectil con trail
             StartCoroutine(FireProjectile(currentTarget));
             
             yield return new WaitForSeconds(monsterData.AttackSpeed);

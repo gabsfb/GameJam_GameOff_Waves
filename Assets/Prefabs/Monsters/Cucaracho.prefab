@@ -343,6 +343,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   currentMode: 1
+  isAlternateAttack: 1
   currentTarget: {fileID: 0}
   animator: {fileID: 3699720685845885994}
 --- !u!195 &969917250712700104
