@@ -20,7 +20,7 @@ Material:
   stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
-  m_LockedProperties: 
+  m_LockedProperties: _Distance
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -38,12 +38,16 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Distance: 11.76
+    - _Distance: 7
     - _Float: 0
     - _Float_1: 0.08
     - _QueueControl: 0
     - _QueueOffset: 0
-    m_Colors: []
+    - _Scale: 200
+    - _Speed: 0.01
+    m_Colors:
+    - _Color1: {r: 0, g: 0, b: 0, a: 1}
+    - _Color2: {r: 0.0904681, g: 0.111672826, b: 0.17924526, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &5337171687032415669

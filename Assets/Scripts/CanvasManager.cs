@@ -45,6 +45,7 @@ public class CanvasManager : MonoBehaviour
     [SerializeField] private TMP_Text monsterCounterText;
     [SerializeField] private TMP_Text soldierCounterText;
     [SerializeField] private TMP_Text turnCounterText;
+    [SerializeField] private TMP_Text timeScaleText;
 
     [SerializeField] private int crystalCounter = 0;
     [SerializeField] private int monsterCounter = 0;
@@ -103,6 +104,11 @@ public class CanvasManager : MonoBehaviour
         if(turnCounterText != null)
         {
             turnCounterText.text = "Waves: " + turnCounter.ToString();
+        }
+
+        if(timeScaleText != null)
+        {
+            timeScaleText.text = "Speed: " + Time.timeScale.ToString("F2") + "x";
         }
 
         GameManagerInitialize();
@@ -402,12 +408,22 @@ public class CanvasManager : MonoBehaviour
 
     public void Faster()
     {
-        Time.timeScale = Time.timeScale + 0.25f;
+        Time.timeScale = Mathf.Min(3f, Time.timeScale + 0.25f);
+        if(timeScaleText != null)
+        {
+            timeScaleText.text = "Speed: " + Time.timeScale.ToString("F2") + "x";
+        }
+        
     }
 
     public void Slower()
     {
         Time.timeScale = Mathf.Max(0.25f, Time.timeScale - 0.25f);
+        if(timeScaleText != null)
+        {
+            timeScaleText.text = "Speed: " + Time.timeScale.ToString("F2") + "x";
+        }
+        
     }
 
 }
