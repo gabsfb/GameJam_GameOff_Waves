@@ -33,81 +33,6 @@ Transform:
   - {fileID: 883195086505371513}
   m_Father: {fileID: 6433698118996734991}
   m_LocalEulerAnglesHint: {x: 58.320545, y: -0.000018260058, z: -0.000029887246}
---- !u!1 &887335597061608149
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4656481370425499586}
-  - component: {fileID: 3181794143029674880}
-  - component: {fileID: 8231535452552845803}
-  m_Layer: 7
-  m_Name: DetectArea
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4656481370425499586
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 887335597061608149}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6662972366218117749}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &3181794143029674880
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 887335597061608149}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 00387cce25a2a8e4d962d0e2d1fdc772, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  detectorType: 0
-  targetTags:
-  - MainTarget
-  - Enemy
-  targetLayers:
-    serializedVersion: 2
-    m_Bits: 64
-  detectedTargets: []
-  closestTarget: {fileID: 0}
---- !u!135 &8231535452552845803
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 887335597061608149}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 128
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 17
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &892852134207957054
 GameObject:
   m_ObjectHideFlags: 0
@@ -142,7 +67,6 @@ Transform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 7554553257379009017}
-  - {fileID: 4656481370425499586}
   - {fileID: 1992324407434458101}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 45, z: 0}
@@ -158,10 +82,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec06f6f3317c1094f933d48808b8b025, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentHealth: 0
   maxHealth: 100
   healthBar: {fileID: 4839838278054161425}
-  damageMaterial: {fileID: 0}
 --- !u!195 &969917250712700104
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -217,14 +139,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf38c0f77e6fcfa4fbcb1eca8ba28014, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentMode: 0
-  isAlternateAttack: 0
-  currentTarget: {fileID: 0}
   animator: {fileID: 1227792327165163821}
-  rollActivateRange: 20
-  rollSpeed: 20
+  isAlternateAttack: 0
   explosionPrefab: {fileID: 3255564418272665775, guid: e6666d3fc3014934ea35af9daa65cb21, type: 3}
-  navMeshSpeedReading: 3
+  blastRadius: 5
 --- !u!1 &1631830212907259734
 GameObject:
   m_ObjectHideFlags: 0
@@ -277,6 +195,8 @@ SkinnedMeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -298,9 +218,11 @@ SkinnedMeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   serializedVersion: 2
   m_Quality: 0
   m_UpdateWhenOffscreen: 0

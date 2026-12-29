@@ -1,0 +1,18 @@
+# GameJam_GameOff_Waves
+
+Unity 6000.3.10f1, URP, AI Navigation, uGUI. Reverse tower defense. MainMenu (build 0) -> Levels/Level01 (first published scene). WIP excluded. Paths below relative to Assets, code in Scripts unless noted. Inspect relevant methods and serialized overrides only. Preserve .meta GUIDs and UnityEvent names. Keep this map current.
+
+## Authoring
+
+Design every gameplay object for reuse across levels. Separate serialized configuration from runtime state. Avoid hardcoded hierarchy paths. Tools > Invasion > Level Editor uses Editor/LevelWorkshop, WorkshopPainting, GridBrush and WorkshopScenes. Paint inside LevelWorkshop's embedded SceneView. StudioUI + InvasionStudio.uss style all three windows. StudioModel renders mesh-only prefab previews. See LEVEL_WORKSHOP.md. SiegeBoard stores sparse square cells, site prefab references and camera settings in each scene. SiegeBoard.AtHeight indexes stacked scenery. Get returns the highest cell, the only possible walkable surface. GridGeometry batches Classic or Resources/TerrainKit meshes by material. Tools/Tiles holds packed Blender source and generator. SiegeCampaign uses stable IDs, scene paths, prerequisites and event keys. MainMenu opens the first available uncleared level. Tools > Invasion > Monsters / Towers open UI Toolkit windows in Editor/ backed by SiegeCatalogWindow. Duplicate a template to create an asset. One global roster. unlockAfterLevel OR unlockEvent grants a card. Deletion checks references and retains visual prefabs for reuse.
+
+## System map
+
+- GameManager on Prefabs/SiegeWorld owns match state and clock. GameManager.Rules uses Data/Resources/SiegeRules.asset across all scenes. Start enables continuous play until CrystalMain dies. No waves, defeat timer or XP. Towers own their guards. Old wave Canvas removed.
+- Edit Prefabs/SiegeCanvas in Prefab Mode. CanvasManager binds Deck Builder, In Game, Loadout, Victory and * debug panels. DeckCard handles inspection and typed drops. EnergyMeter reads fractional balance. SiegeMap draws NavMesh and live markers. CampaignDeck defaults to 5 slots (1-10, two rows above 5), separate specials with slot 2 after level 2. Review level -> Start level. Data/MonsterData.unlockAfterLevel checks PlayerPrefs Siege.Clear.N. Cucaracho and Mosquitoes open, Scarab after 3, Kuribo after 5. Debug overrides temporary, reset preserves clears. Only Twin Crossings is published.
+- EnergyBank starts 10/20, +0.5/s, +1 per guard killed, +50% base rate per down tower. GameManager.DestroyedTower resets shared 60s RebuildAt. Restore all together.
+- Deployment owns preview, Esc cancel, click validation and spending. DeploymentTerritory draws temporary NavMesh zones for HiveMind and down towers plus connecting paths. Item heals anywhere on NavMesh. CameraController uses generated Inputs/Camera_Actions, placement uses legacy input (Both).
+- MonsterController ranks nearby guards, secondaries, main, then distant secondary/main by route length. Allow partial paths ending within attack reach. Mosquitoes spawn as one formation with independent children. MonstruoBomba is Kuribo. Health emits Hit and OnDeath.
+- DefenseTower owns sequential 10s replacements, squad healing after quiet time, and weapons. NPCSubBrain on Cystal_Secondary (4 guards), PlasmaCrystal (2), FireCrystal (1 tank). NPCBrain on CrystalMain (3 + 2 tanks). Only Soldier secondaries on current map. NPCSoldier uses Data/SoldierNPC or TankNPC. Tweak each tower via Inspector.
+
+Smoke check inspection, drag replacement, specials, Start, energy/locks, swarm, healing, simultaneous cooldown reset, path revocation, victory and menu re-entry.

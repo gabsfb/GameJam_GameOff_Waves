@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.UI;
+
 
 [CreateAssetMenu(fileName = "MonsterData", menuName = "Scriptable Objects/MonsterData")]
 public class MonsterData : ScriptableObject
@@ -13,7 +13,11 @@ public class MonsterData : ScriptableObject
     [SerializeField] private int cost;
     [SerializeField] private Sprite icon;
     
-    [SerializeField] private int level = 0;
+    [TextArea] public string description;
+    [Tooltip("Stable campaign level ID. Leave zero for a starter or event-only card.")]
+    [Min(0)] public int unlockAfterLevel;
+    public string unlockEvent;
+    [Min(1)] public float detectionRadius = 5;
 
     [SerializeField] private GameObject monsterPrefab;
 
@@ -27,7 +31,7 @@ public class MonsterData : ScriptableObject
     public float AttackRange => attackRange;
     public int Cost => cost;
     public GameObject MonsterPrefab => monsterPrefab;
-    public int Level => level;
+    public bool Special => monsterPrefab && monsterPrefab.TryGetComponent<Item>(out _);
 
 
     

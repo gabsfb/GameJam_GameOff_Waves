@@ -259,7 +259,6 @@ Transform:
   m_Children:
   - {fileID: 8761161603803115230}
   - {fileID: 5369156358989630807}
-  - {fileID: 4888906539529477132}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 45, z: 0}
 --- !u!114 &8369712600835316460
@@ -274,10 +273,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec06f6f3317c1094f933d48808b8b025, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentHealth: 0
   maxHealth: 100
   healthBar: {fileID: 701638767578533917}
-  damageMaterial: {fileID: 2100000, guid: b38d28a0aa1e63948b9b4ef84ea7fd9c, type: 2}
 --- !u!114 &4257901024328326915
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -290,10 +287,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73f3363c8e33fcb488478bd75a8eacbc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentMode: 1
-  isAlternateAttack: 0
-  currentTarget: {fileID: 0}
   animator: {fileID: 1955658504637746221}
+  isAlternateAttack: 0
 --- !u!195 &6213876965258240316
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -344,10 +339,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2619483002620501232}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -591,6 +586,8 @@ SkinnedMeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -612,9 +609,11 @@ SkinnedMeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   serializedVersion: 2
   m_Quality: 0
   m_UpdateWhenOffscreen: 0
@@ -942,83 +941,6 @@ Transform:
   - {fileID: 7144941391786477990}
   m_Father: {fileID: 5369156358989630807}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &7751227573988745935
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4888906539529477132}
-  - component: {fileID: 4101382188998941974}
-  - component: {fileID: 7759049324528702021}
-  m_Layer: 7
-  m_Name: DetectArea
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4888906539529477132
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7751227573988745935}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.429, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4737469167289260532}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &4101382188998941974
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7751227573988745935}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 00387cce25a2a8e4d962d0e2d1fdc772, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  detectorType: 0
-  targetTags:
-  - MainTarget
-  - Enemy
-  - Destructable
-  - Crystal
-  targetLayers:
-    serializedVersion: 2
-    m_Bits: 576
-  detectedTargets: []
-  closestTarget: {fileID: 0}
---- !u!135 &7759049324528702021
-SphereCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7751227573988745935}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 128
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Radius: 5
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &7888107929939031719
 GameObject:
   m_ObjectHideFlags: 0

@@ -20,5 +20,8 @@ MonoBehaviour:
   attackRange: 1.1
   cost: 5
   icon: {fileID: 21300000, guid: fd08a9b802e2bc3409d3274cbd77e12b, type: 3}
-  level: 5
+  description: Rushes into close range and detonates, damaging nearby defenders and
+    crystals.
+  unlockAfterLevel: 5
+  detectionRadius: 5
   monsterPrefab: {fileID: 892852134207957054, guid: ab0fb8734af3ab143b8748310484a45b, type: 3}

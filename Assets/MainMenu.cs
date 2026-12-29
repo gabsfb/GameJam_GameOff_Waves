@@ -4,7 +4,7 @@ public class MainMenu : MonoBehaviour
 {
     public void BTN_StartGame()
     {
-        SceneManager.LoadScene(1);
+        SiegeCampaign.Shared.PlayNext();
     }
 
     public void BTN_MainMenu()

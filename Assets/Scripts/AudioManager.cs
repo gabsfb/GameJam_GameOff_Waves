@@ -3,52 +3,28 @@ using UnityEngine;
 public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
-    
-    [Header("Audio Sources")]
-    [SerializeField] private AudioSource sfx;
-    [SerializeField] private AudioSource musica;
-    
-    [Header("Audio Clips")]
-    [SerializeField] private AudioClip firstSound;
-    [SerializeField] private AudioClip bugAttackSound;
-    [SerializeField] private AudioClip soldierShotSound;
-    
+    [SerializeField] AudioSource sfx;
+    [SerializeField] AudioClip bugAttackSound;
 
-    
     void Awake()
     {
-        // Implementar patrón Singleton persistente
-        if (Instance != null && Instance != this)
+        if (Instance && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
-        
         Instance = this;
+        transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
     }
-    
-    public void Play(string _soundName)
+
+    public void PlayBugAttack()
     {
-        if (_soundName == "First" && firstSound != null && sfx != null)
-        {
-            sfx.PlayOneShot(firstSound);
-        }
-        if (_soundName == "BugAttack" && bugAttackSound != null && sfx != null)
-        {
-            sfx.PlayOneShot(bugAttackSound);
-        }
-        if (_soundName == "SoldierShot" && soldierShotSound != null && sfx != null)
-        {
-            sfx.PlayOneShot(soldierShotSound);
-        }
+        if (sfx && bugAttackSound) sfx.PlayOneShot(bugAttackSound);
     }
-    
+
     void OnDestroy()
     {
-        if (Instance == this)
-        {
-            Instance = null;
-        }
+        if (Instance == this) Instance = null;
     }
 }

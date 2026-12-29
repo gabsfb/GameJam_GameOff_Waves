@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f82de7db95b874b458a098e579fd3fd4, type: 3}
   m_Name: Item1
   m_EditorClassIdentifier: 
-  monsterName: Cucaracho
+  monsterName: Healing Mist
   moveSpeed: 3
   attackDamage: 10
   healthPoints: 10
@@ -20,5 +20,7 @@ MonoBehaviour:
   attackRange: 1.1
   cost: 1
   icon: {fileID: 21300000, guid: 557e1a4182602fd46882be822f058613, type: 3}
-  level: 1
+  description: Restore health to nearby bugs. Cast anywhere on the battlefield.
+  unlockAfterLevel: 0
+  detectionRadius: 5
   monsterPrefab: {fileID: 8002697750004961880, guid: a0968eda40445e944bfd289336c10384, type: 3}

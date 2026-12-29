@@ -7,9 +7,8 @@ public class DoorWay : MonoBehaviour
     [SerializeField] private Vector3 closedPosition;
     [SerializeField] private Vector3 openPosition;
     [SerializeField] private float moveSpeed = 2f;
-    
+
     private Coroutine currentMoveCoroutine;
-    private bool isDoorEnabled = false;
 
     public void EnableDoorway()
     {
@@ -39,17 +38,17 @@ public class DoorWay : MonoBehaviour
         Vector3 startPosition = doorWayObject.transform.localPosition;
         float journey = 0f;
         float totalDistance = Vector3.Distance(startPosition, targetPosition);
-        
-        while (journey <= totalDistance)
+
+        while (journey < totalDistance)
         {
             journey += moveSpeed * Time.deltaTime;
             float fractionOfJourney = journey / totalDistance;
-            
+
             doorWayObject.transform.localPosition = Vector3.Lerp(startPosition, targetPosition, fractionOfJourney);
-            
+
             yield return null;
         }
-        
+
         // Ensure we end exactly at the target position
         doorWayObject.transform.localPosition = targetPosition;
         currentMoveCoroutine = null;

@@ -1,236 +1,56 @@
 using UnityEngine;
-using System.Collections;
+using UnityEngine.AI;
 
 public class NPCSoldier : MonoBehaviour
 {
-    [SerializeField] private Detector detector;
-    [SerializeField] private bool isActive = false;
-    [SerializeField] private Transform currentTarget;
-    [SerializeField] private MonsterData monsterData;
-    [SerializeField] private int rewardEnergy = 5;
-    [SerializeField] private int rewardExp = 20;
+    [SerializeField] MonsterData monsterData;
+    [SerializeField] Animator animator;
+    [SerializeField] Transform shootPoint;
+    public bool melee;
+    public float range = 5;
+    public Health HP { get; private set; }
+    GameManager game;
+    DefenseTower tower;
+    Vector3 home;
+    NavMeshAgent agent;
+    float nextAttack, thinkAt;
 
-    [SerializeField] private Health health;
-
-    [SerializeField] private Transform shootPoint;
-    [SerializeField] private GameObject trailPrefab; // Prefab con TrailRenderer
-    [SerializeField] private float projectileSpeed = 50f; // Velocidad muy alta
-    
-    // Sistema de boost de daño
-    private float damageBoost = 0f;
-
-    private Coroutine attackCoroutine;
-    [SerializeField] private Animator animator;
-    private UnityEngine.AI.NavMeshAgent navMeshAgent;
-
-    [SerializeField] private GameObject damageBoostVFX;
-
-
-
-    void Awake()
+    public void Initialize(GameManager match, DefenseTower owner)
     {
-        if(detector == null)
-        {
-            detector = GetComponentInChildren<Detector>();
-            detector.gameObject.SetActive(false);
-        }
-
-        if(health == null) health = GetComponent<Health>();
-        if(navMeshAgent == null) navMeshAgent = GetComponent<UnityEngine.AI.NavMeshAgent>();
-
-        if(damageBoostVFX != null) damageBoostVFX.SetActive(false);
-        
-
-    }
-
-    void OnEnable()
-    {
-        CanvasManager.OnEndOfTurn += HandleEndOfTurn;
-        CanvasManager.OnStartGame += HandleStartGame;
-        health.OnDeath += HandleDeath;
-    }
-
-    void OnDisable()
-    {
-        CanvasManager.OnEndOfTurn -= HandleEndOfTurn;
-        CanvasManager.OnStartGame -= HandleStartGame;
-        health.OnDeath -= HandleDeath;
-        
-    }
-
-    private void HandleStartGame()
-    {
-        detector.gameObject.SetActive(true);
-        isActive = true;
-
-    }
-
-    private void HandleEndOfTurn()
-    {
-        detector.gameObject.SetActive(false);
-        animator.SetBool("IsShooting", false);
-        isActive = false;
-    }
-
-    private void HandleDeath()
-    {
-        CanvasManager.Instance.AddEnergy(rewardEnergy);
-        CanvasManager.Instance.AddExperience(rewardExp);
-        CanvasManager.Instance.OnSoliderDeath();
-        PopupManager.Instance.TriggerPopup($"+{rewardEnergy} Energy", transform, new Vector3(0.5f, 2, 0));
-        PopupManager.Instance.TriggerPopup($"+{rewardExp} Exp", transform, new Vector3(-0.5f, 2, 0));
-
-        //Debug.Log($"{this.name} died and rewarded {rewardEnergy} energy and {rewardExp} experience.");
-        isActive = false;
-        
-        Destroy(gameObject);
+        game = match;
+        tower = owner;
+        home = transform.position;
+        HP = GetComponent<Health>();
+        HP.SetMaxHealth(monsterData.HealthPoints);
+        agent = GetComponent<NavMeshAgent>();
+        agent.enabled = true;
+        agent.speed = monsterData.MoveSpeed;
+        agent.stoppingDistance = .15f;
     }
 
     void Update()
     {
-        if(isActive)
+        if (!game || !game.Running || !HP.IsAlive() || !agent.isOnNavMesh) return;
+        if (animator) animator.SetFloat("Speed", agent.velocity.magnitude);
+        if (game.Elapsed < thinkAt) return;
+        thinkAt = game.Elapsed + .1f;
+        var target = game.NearestMonster(tower.transform.position, tower.guardRadius, transform.position);
+        Vector3 destination = target ? target.transform.position : home;
+        Vector3 delta = destination - transform.position;
+        delta.y = 0;
+        bool attack = target && delta.sqrMagnitude <= range * range;
+        if (animator) animator.SetBool("IsShooting", attack && !melee);
+        agent.isStopped = attack;
+        if (!attack)
         {
-            if(detector != null)
-            {
-                Transform target = detector.GetTarget();
-                currentTarget = target;
-
-                if(target != null)
-                {
-                    //Debug.Log("Soldier NPC detected target: " + target.name);
-                    
-                    // Rotar hacia el target
-                    Vector3 direction = (target.position - transform.position).normalized;
-                    if(direction != Vector3.zero)
-                    {
-                        Quaternion targetRotation = Quaternion.LookRotation(direction);
-                        transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * 5f);
-                    }
-
-                    if(attackCoroutine == null)
-                    {
-                        attackCoroutine = StartCoroutine(AttackRoutine());
-                        animator.SetBool("IsShooting", true);
-                    }
-                }
-                else
-                {
-                    if(attackCoroutine != null)
-                    {
-                        StopCoroutine(attackCoroutine);
-                        attackCoroutine = null;
-                        animator.SetBool("IsShooting", false);
-                    }
-                }
-            }
-            
+            if ((agent.destination - destination).sqrMagnitude > .04f) agent.SetDestination(destination);
+            return;
         }
-
-        animator.SetFloat("Speed", navMeshAgent.velocity.magnitude);
-
-    }
-
-    private IEnumerator AttackRoutine()
-    {  
-        while(currentTarget != null)
-        {
-            StartCoroutine(FireProjectile(currentTarget));
-            
-            yield return new WaitForSeconds(monsterData.AttackSpeed);
-        }
-        StopCoroutine(attackCoroutine);
-        attackCoroutine = null;
-    }
-    
-    private IEnumerator FireProjectile(Transform target)
-    {
-        if(shootPoint == null || target == null || trailPrefab == null) yield break;
-
-        GameObject projectile = Instantiate(trailPrefab, shootPoint.position, Quaternion.identity);
-        projectile.name = "Tail" + Time.time;
-        TrailRenderer trail = projectile.GetComponent<TrailRenderer>();
-        
-        AudioManager.Instance.Play("SoldierShot");
-        
-        Vector3 startPos = shootPoint.position;
-        
-        // Agregar offset random al target position (máximo 1 en cada eje)
-        Vector3 randomOffset = new Vector3(
-            Random.Range(-0.3f, 0.3f),
-            Random.Range(-0.3f, 0.3f),
-            Random.Range(-0.3f, 0.3f)
-        );
-        Vector3 targetPos = target.position + randomOffset;
-        
-        // Animar hacia el objetivo con velocidad muy alta
-        while(Vector3.Distance(projectile.transform.position, targetPos) > 0.1f && target != null)
-        {
-            projectile.transform.position = Vector3.MoveTowards(
-                projectile.transform.position, 
-                targetPos, 
-                projectileSpeed * Time.deltaTime
-            );
-            yield return null;
-        }
-
-        // Aplicar daño al llegar al objetivo
-        if(target != null)
-        {
-            IDamageable damageable = target.root.GetComponentInChildren<IDamageable>();
-            if(damageable != null)
-            {
-                float finalDamage = monsterData.AttackDamage + damageBoost;
-                damageable.TakeDamage(finalDamage);
-            }
-        }
-        
-    
-        // Detener la emisión del trail y esperar a que se desvanezca
-        if(trail != null)
-        {
-            trail.emitting = false;
-            yield return new WaitForSeconds(trail.time);
-        }
-        
-        // Destruir el proyectil después de que el trail se haya desvanecido
-        if(projectile != null)
-        {
-            Destroy(projectile);
-        }
-    }
-
-    public void SetPosition(Vector3 position)
-    {
-        if(navMeshAgent.isActiveAndEnabled && navMeshAgent.isOnNavMesh)
-        {
-            navMeshAgent.SetDestination(position);
-        }
-    }
-    
-    // Funciones para el sistema de boost de daño
-    public void AddDamageBoost(float boost)
-    {
-        damageBoost += boost;
-        if(damageBoostVFX != null) damageBoostVFX.SetActive(true);
-        //Debug.Log($"NPCSoldier {gameObject.name}: Damage boost increased by {boost}. Total boost: {damageBoost}");
-    }
-    
-    public void SetDamageBoost(float totalBoost)
-    {
-        damageBoost = totalBoost;
-        if(damageBoostVFX != null && damageBoost > 0) damageBoostVFX.SetActive(true);
-        //Debug.Log($"NPCSoldier {gameObject.name}: Damage boost set to {damageBoost}");
-    }
-    
-    public void ResetDamageBoost()
-    {
-        damageBoost = 0f;
-        if(damageBoostVFX != null) damageBoostVFX.SetActive(false);
-        //Debug.Log($"NPCSoldier {gameObject.name}: Damage boost reset to 0");
-    }
-    
-    public float GetCurrentDamage()
-    {
-        return monsterData.AttackDamage + damageBoost;
+        if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(delta);
+        if (game.Elapsed < nextAttack) return;
+        nextAttack = game.Elapsed + monsterData.AttackSpeed;
+        Vector3 from = shootPoint && !melee ? shootPoint.position : transform.position + Vector3.up;
+        SiegeShot.Draw(game.Rules.overlay, from, destination, melee ? Color.red : Color.yellow, melee ? .16f : .045f);
+        target.HP.TakeDamage(monsterData.AttackDamage);
     }
 }

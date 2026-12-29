@@ -1,339 +1,118 @@
 using UnityEngine;
 using UnityEngine.AI;
-using UnityEngine.EventSystems;
-using System;
-using System.Collections;
 
-public class MonsterController : MonoBehaviour, IPlaceable
+public class MonsterController : MonoBehaviour
 {
-    public event Action OnPlaced;
-    public Action<MonsterController> OnDie;
+    [SerializeField] Animator animator;
+    public bool isAlternateAttack;
+    public Health HP { get; private set; }
+    protected GameManager game;
+    protected MonsterData stats;
+    protected NavMeshAgent agent;
+    NavMeshPath route;
+    readonly Vector3[] corners = new Vector3[96];
+    Health target;
+    float thinkAt, attackAt;
+    bool left, hasWalk, hasDeath;
 
-    [SerializeField] private MonsterMode currentMode;
-
-
-    protected Detector detector;
-    protected NavMeshAgent navMeshAgent;
-    protected BoxCollider boxCollider;
-    protected Health health;
-
-    protected float moveSpeed;
-    protected float attackDamage;
-    protected float attackSpeed;
-    protected float attackRange;
-    
-    protected bool isAttacking = false;
-    public bool isAlternateAttack = false;
-    protected Coroutine attackCoroutine;
-
-    [SerializeField] protected Transform currentTarget;
-
-    [SerializeField] protected Animator animator;
-
-    private int frameCounter = 0;
-    private Vector3 lastDestination;
-
-    
-
-
-    void Awake()
+    public void Deploy(GameManager match, MonsterData data)
     {
-        if(detector == null) detector = GetComponentInChildren<Detector>();
-        if(navMeshAgent == null) navMeshAgent = GetComponent<NavMeshAgent>();
-        if(boxCollider == null) boxCollider = GetComponent<BoxCollider>();
-        if(health == null) health = GetComponent<Health>();
+        enabled = true;
+        game = match;
+        if (animator)
+            foreach (var parameter in animator.parameters)
+            {
+                if (parameter.name == "IsWalking") hasWalk = true;
+                if (parameter.name == "Die") hasDeath = true;
+            }
+        route = new NavMeshPath();
+        stats = data;
+        HP = GetComponent<Health>();
+        HP.SetMaxHealth(data.HealthPoints);
+        HP.OnDeath += Die;
+        agent = GetComponent<NavMeshAgent>();
+        agent.enabled = true;
+        agent.speed = data.MoveSpeed;
+        agent.stoppingDistance = .05f;
+        game.Monsters.Add(this);
     }
 
-    void OnEnable()
+    protected void Die()
     {
-        CanvasManager.OnStartGame += HandleOnStartGame;
-        if(health != null)
-            health.OnDeath += HandleOnDeath;
+        game.Monsters.Remove(this);
+        enabled = false;
+        agent.enabled = false;
+        if (hasDeath) animator.SetTrigger("Die");
+        foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
+        Destroy(gameObject, 1);
     }
-
-    void OnDisable()
-    {
-        CanvasManager.OnStartGame -= HandleOnStartGame;
-
-        if(health != null)
-            health.OnDeath -= HandleOnDeath;
-        
-    } 
-
-    private void HandleOnStartGame()
-    {
-        if(currentMode == MonsterMode.StandBy)
-        {
-            //Debug.Log($"{gameObject.name}: Starting game - enabling active state.");
-            EnableActiveState();
-        }
-    }
-    
-    void HandleOnDeath()
-    {
-        OnDie?.Invoke(this);
-        if(animator != null)
-        {
-            animator.SetTrigger("Die");
-        }
-        if(attackCoroutine != null)
-        {
-            isAttacking = false;
-            StopCoroutine(attackCoroutine);
-            attackCoroutine = null;
-        }
-        
-        if(navMeshAgent.isActiveAndEnabled && navMeshAgent.isOnNavMesh)
-            navMeshAgent.SetDestination(transform.position);
-
-        if(health != null)
-            health.DisableHealthBar();
-
-        currentMode = MonsterMode.Dead;
-        Destroy(gameObject, 1.5f);
-    }
-
-    //IPLACEABLE INTERFACE
-    public void InitiateValues(MonsterData data)
-    {
-        moveSpeed = data.MoveSpeed;
-
-        attackDamage = data.AttackDamage;
-        attackSpeed = data.AttackSpeed;
-        attackRange = data.AttackRange;
-
-        if(health != null)
-            health.SetMaxHealth(data.HealthPoints);
-
-        if(navMeshAgent != null)
-            navMeshAgent.speed = data.MoveSpeed;
-
-    }
-
-    public void EnablePlacingState()
-    {
-        currentMode = MonsterMode.Placing;
-        boxCollider.enabled = true;
-        navMeshAgent.enabled = false;
-        detector.gameObject.SetActive(false);
-    }
-    
-    public void EnableActiveState()
-    {
-        CanvasManager.AddActiveMonster(this); // REFACTOR?
-            
-        boxCollider.enabled = true;
-        navMeshAgent.enabled = true;
-        detector.gameObject.SetActive(true);
-
-        currentMode = MonsterMode.Enable;
-    }
-
-    public void PlaceObject()
-    {
-        OnPlaced?.Invoke();
-        currentMode = MonsterMode.StandBy;
-    }
-    
-    //END IPLACEABLE 
-    
-
-
 
     void Update()
     {
-        switch(currentMode)
+        if (!game || !game.Running || !agent.isOnNavMesh) return;
+        if (hasWalk) animator.SetBool("IsWalking", agent.velocity.sqrMagnitude > .01f);
+        if (game.Elapsed >= thinkAt || (target && !target.IsAlive()))
         {
-            case MonsterMode.Placing:
-                PlacingMode();
-                break;
-            case MonsterMode.StandBy:
-   
-                break;
-            case MonsterMode.Enable:
-                EnableMode();
-                break;
-            case MonsterMode.Dead:
-
-                break;
+            Acquire();
+            thinkAt = game.Elapsed + Random.Range(.28f,.42f);
         }
+        if (!target || !target.IsAlive()) return;
+        Vector3 delta = target.transform.position - transform.position;
+        delta.y = 0;
+        float reach = stats.AttackRange + (target.TryGetComponent<DefenseTower>(out _) ? 1f : .35f);
+        agent.isStopped = delta.sqrMagnitude <= reach * reach;
+        if (!agent.isStopped) return;
+        if (delta.sqrMagnitude > .01f) transform.rotation = Quaternion.LookRotation(delta);
+        if (game.Elapsed < attackAt) return;
+        attackAt = game.Elapsed + stats.AttackSpeed;
+        Strike(target);
     }
-    
-    private void PlacingMode()
+
+    // Rank by class first, then by navigable distance. Allow reachable edges of isolated tower bases.
+    void Acquire()
     {
-        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
-        
-        // Crear un plano en el nivel del NavMesh para obtener posición aproximada
-        Plane navMeshPlane = new Plane(Vector3.up, Vector3.zero);
-        
-        if (navMeshPlane.Raycast(ray, out float distance))
+        int bestRank = int.MaxValue;
+        float bestDistance = float.PositiveInfinity;
+        Vector3 destination = default;
+        target = null;
+        foreach (var tower in game.Towers)
         {
-            Vector3 worldPoint = ray.GetPoint(distance);
-            
-            // Usar NavMesh.SamplePosition para encontrar el punto exacto en la mesh navegable
-            if (NavMesh.SamplePosition(worldPoint, out NavMeshHit navHit, 5f, NavMesh.AllAreas))
+            foreach (var guard in tower.Guards) Consider(guard.HP, 0);
+            if (tower.Alive) Consider(tower.HP, tower.IsMain ? 2 : 1);
+        }
+        if (target) agent.SetDestination(destination);
+        else agent.isStopped = true;
+
+        void Consider(Health candidate, int rank)
+        {
+            Vector3 point = candidate.transform.position;
+            float direct = Vector3.Distance(transform.position, point);
+            if (direct > stats.detectionRadius)
             {
-                // Validar que NO haya objetos bloqueantes en la posición del NavMesh
-                int blockPlacementLayer = LayerMask.GetMask("BlockPlacement");
-                bool hitBlockingObject = Physics.CheckSphere(navHit.position, 0.5f, blockPlacementLayer);
-                
-                if (!hitBlockingObject)
-                {
-                    transform.position = navHit.position;
-                    transform.position = new Vector3(transform.position.x, transform.position.y + 0.1f, transform.position.z);
-                }
+                if (rank == 0) return;
+                rank += 2;
             }
+            if (rank > bestRank || (rank == bestRank && direct > bestDistance + 3)) return;
+            if (!NavMesh.SamplePosition(point, out var hit, 3, NavMesh.AllAreas) ||
+                !agent.CalculatePath(hit.position, route) || route.status == NavMeshPathStatus.PathInvalid) return;
+            int count = route.GetCornersNonAlloc(corners);
+            Vector3 approach = count == 0 ? hit.position : corners[count-1];
+            float length = Vector3.Distance(approach, point);
+            if (route.status == NavMeshPathStatus.PathPartial &&
+                (rank == 0 || length > stats.AttackRange + .9f)) return;
+            for (int i = 1; i < count; i++) length += Vector3.Distance(corners[i-1], corners[i]);
+            if (rank == bestRank && length >= bestDistance) return;
+            target = candidate;
+            bestRank = rank;
+            bestDistance = length;
+            destination = approach;
         }
-
-        if (Input.GetMouseButtonDown(0) && !EventSystem.current.IsPointerOverGameObject()) 
-        {
-            PlaceObject();
-        }
-
     }
 
-    protected float CalculateDistanceToTargetSurface(Transform target)
+    protected virtual void Strike(Health victim)
     {
-        if(target == null) return float.MaxValue;
-        
-        Collider targetCollider = target.GetComponent<Collider>();
-        
-        if(targetCollider == null)
-        {
-            targetCollider = target.GetComponentInChildren<Collider>();
-        }
-        
-        if(targetCollider != null)
-        {
-            Vector3 closestPoint = targetCollider.ClosestPoint(transform.position);
-            return Vector3.Distance(transform.position, closestPoint);
-        }
-        else
-        {
-            Debug.LogWarning($"Target {target.name} has no Collider. Using fallback distance calculation.");
-            return Vector3.Distance(transform.position, target.position);
-        }
+        if (animator) animator.SetTrigger(!isAlternateAttack ? "Attack" : (left = !left) ? "AttackLeft" : "AttackRight");
+        victim.TakeDamage(stats.AttackDamage);
+        if (AudioManager.Instance) AudioManager.Instance.PlayBugAttack();
     }
-
-    protected virtual void EnableMode()
-    {
-        if(detector != null)
-        {
-            Transform target = detector.GetTarget();
-
-            if(target != currentTarget)
-            {
-                //Debug.Log($"{gameObject.name}: New target acquired: {(target != null ? target.name : "NULL")}");
-                currentTarget = target;
-                navMeshAgent.SetDestination(currentTarget.position);
-            }
-            
-            
-            if(target != null && navMeshAgent != null)
-            {
-                currentTarget = target;
-                float distanceToTarget = CalculateDistanceToTargetSurface(target);
-                
-                if(distanceToTarget <= attackRange)
-                {
-
-                    if(navMeshAgent.isActiveAndEnabled && navMeshAgent.isOnNavMesh)
-                    {
-                        navMeshAgent.SetDestination(transform.position);
-                    }
-                    
-                    if(!isAttacking && attackCoroutine == null)
-                    {
-                        attackCoroutine = StartCoroutine(AttackRoutine());
-                    }
-                }
-                else
-                {
-                    if(isAttacking && attackCoroutine != null)
-                    {
-                        isAttacking = false;
-                        StopCoroutine(attackCoroutine);
-                        attackCoroutine = null;
-                    }
-                    
-                    // Validar que el NavMeshAgent esté activo y en el NavMesh antes de setear destino
-                    if(navMeshAgent.isActiveAndEnabled && navMeshAgent.isOnNavMesh && target != currentTarget)
-                    {
-                        
-                        navMeshAgent.SetDestination(currentTarget.position);
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"{gameObject.name}: Cannot set destination - NavMeshAgent not ready!");
-                    }
-            
-                }
-            }
-            
-        }
-        
-        if(animator != null)
-        {
-            if(navMeshAgent != null && navMeshAgent.velocity.magnitude > 0.1f)
-            {
-                animator.SetBool("IsWalking", true);
-            }
-            else
-            {
-                animator.SetBool("IsWalking", false);
-            }
-        }
-    }
-    protected virtual IEnumerator AttackRoutine()
-    {
-        isAttacking = true;
-        bool useRightAttack = true; 
-
-        while(isAttacking && currentTarget != null)
-        {
-            // Verificar si sigue dentro del rango de ataque
-            float distanceToTarget = CalculateDistanceToTargetSurface(currentTarget);
-            if(distanceToTarget > attackRange)
-            {
-                isAttacking = false;
-                yield break;
-            }
-
-            IDamageable damageable = currentTarget.root.GetComponentInChildren<IDamageable>();
-            if(damageable != null)
-            {
-                // Alternar entre AttackRight y AttackLeft
-                if(!isAlternateAttack)
-                {
-                    if(animator != null) animator.SetTrigger("Attack");
-                }
-                else
-                {
-                    if(useRightAttack)
-                    {
-                        if(animator != null) animator.SetTrigger("AttackRight");
-                    }
-                    else
-                    {
-                        if(animator != null) animator.SetTrigger("AttackLeft");
-                    }
-                }
-                
-                // Cambiar para la próxima iteración
-                useRightAttack = !useRightAttack;
-                
-                damageable.TakeDamage(attackDamage);
-                AudioManager.Instance.Play("BugAttack");
-                //Debug.Log($"Monster Attack {currentTarget.name}.");
-            }
-            
-            // Esperar según attackSpeed
-            yield return new WaitForSeconds(attackSpeed);
-        }
-        
-        
-        isAttacking = false;
-    }
-
-
 }

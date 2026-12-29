@@ -20,5 +20,7 @@ MonoBehaviour:
   attackRange: 3
   cost: 5
   icon: {fileID: 21300000, guid: 85d3cf93407d6044baf36ce650389b8b, type: 3}
-  level: 1
+  description: A formation of three. Each mosquito moves and attacks independently.
+  unlockAfterLevel: 0
+  detectionRadius: 5
   monsterPrefab: {fileID: 9035095623026058061, guid: 8acae2b3963d8294da2c510a20b54431, type: 3}

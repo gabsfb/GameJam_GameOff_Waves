@@ -1,186 +1,67 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using TMPro;
 
-public class DeckCard : MonoBehaviour
+public class DeckCard : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, IDropHandler
 {
-    [SerializeField] private MonsterData monsterData;
-    [SerializeField] private bool isSelected;
-    [SerializeField] private Image cardImage;
-    [SerializeField] private TMP_Text costText;
-    [SerializeField] private TMP_Text dmgText;
-    [SerializeField] private TMP_Text hpText;
+    public Button button;
+    public Image art, frame;
+    public Text title, cost;
+    public GameObject badge, padlock;
+    public CanvasGroup group;
+    public Color focusColor = new(.41f,1,.76f);
+    public Color normalColor = new(.18f,.27f,.35f);
+    public MonsterData Data { get; private set; }
+    CanvasManager owner;
+    bool source, special;
+    int index;
+    bool dragging;
 
-    private IPlaceable currentPlaceableObject;
-
-    [SerializeField] private GameObject cancelButton;
-    [SerializeField] private GameObject blockedOverlay;
-    [SerializeField] private TMP_Text unblockLevelText;
-
-    [SerializeField] private bool isUnblocked;//debug purposes
-    
-    void Awake()
+    public void Bind(CanvasManager hud, MonsterData card, bool library, bool ability, int slot, bool locked)
     {
-        if (monsterData != null)
-        {
-            Debug.Log("DeckCard initialized with monster: " + monsterData.name);
-        }
-        else
-        {
-            Debug.LogWarning("DeckCard has no MonsterData assigned.");
-        }
-
-        if (monsterData != null)
-        {
-            if(cardImage != null) cardImage.sprite = monsterData.Icon;
-            if(costText != null) costText.text = monsterData.Cost.ToString();
-            if(dmgText != null) dmgText.text = monsterData.AttackDamage.ToString();
-            if(hpText != null) hpText.text = monsterData.HealthPoints.ToString();
-        }
-
-        if(cancelButton != null)
-        {
-            cancelButton.SetActive(false);
-        }
-        
+        owner = hud;
+        Data = card;
+        source = library;
+        special = ability;
+        index = slot;
+        art.enabled = card;
+        art.sprite = card ? card.Icon : null;
+        title.text = locked && !card ? "Locked" : card ? card.Name : "+";
+        badge.SetActive(card);
+        cost.text = card ? card.Cost.ToString() : "";
+        padlock.SetActive(locked);
+        group.alpha = locked ? .52f : 1;
+        button.interactable = library || !locked;
+        button.onClick.RemoveListener(Click);
+        button.onClick.AddListener(Click);
+        Highlight(false);
     }
 
-    void Start()
+    public void Highlight(bool selected) => frame.color = selected ? focusColor : normalColor;
+    void Click()
     {
-        //Handle Active Card or Not and suscribe to CanvasManager events
-        if(CanvasManager.Instance != null)
-        {
-            int currentEnergy = CanvasManager.Instance.GetCurrentEnergy();
-            SetCardActiveState(currentEnergy); 
-
-            int currentLevel = CanvasManager.Instance.GetCurrentLevel();
-            SetBlockedCardState(currentLevel);
-        }
+        if (source) owner.Inspect(Data);
+        else owner.UseSlot(special,index,Data);
     }
 
-    void OnEnable()
+    public void OnBeginDrag(PointerEventData e)
     {
-        CanvasManager.OnEnergyChanged += SetCardActiveState;
-        CanvasManager.OnLevelUp += SetBlockedCardState;
+        dragging = source && owner.BeginCardDrag(Data,e.position);
+        if (!dragging && source) GetComponentInParent<ScrollRect>()?.OnBeginDrag(e);
     }
-
-    void OnDisable()
+    public void OnDrag(PointerEventData e)
     {
-        CanvasManager.OnEnergyChanged -= SetCardActiveState;
-        CanvasManager.OnLevelUp -= SetBlockedCardState;
+        if (dragging) owner.MoveCard(e.position);
+        else if (source) GetComponentInParent<ScrollRect>()?.OnDrag(e);
     }
-
-    public void OnButtonClick()
+    public void OnEndDrag(PointerEventData e)
     {
-        if(isSelected)
-        {
-            if(currentPlaceableObject != null)
-            {
-                currentPlaceableObject.OnPlaced -= HandleObjectPlaced;
-                Destroy(((MonoBehaviour)currentPlaceableObject).gameObject);
-                currentPlaceableObject = null;
-            }
-            DeselectCard();
-        }
-        else
-        {
-            SelectCard();
-        }
+        if (dragging) owner.EndCardDrag();
+        else if (source) GetComponentInParent<ScrollRect>()?.OnEndDrag(e);
+        dragging = false;
     }
-    private void SelectCard()
+    public void OnDrop(PointerEventData e)
     {
-        isSelected = true;
-        if(cancelButton != null)
-        {
-            cancelButton.SetActive(true);
-        }
-
-        GameObject obj = Instantiate(monsterData.MonsterPrefab); //CAMBIAR POR CardData.ObjPrefab?
-        currentPlaceableObject = obj.GetComponent<IPlaceable>();
-        
-        if (currentPlaceableObject != null)
-        {
-            currentPlaceableObject.EnablePlacingState();
-            currentPlaceableObject.OnPlaced += HandleObjectPlaced;
-        }
-        
-
+        if (!source) owner.Drop(special,index);
     }
-    private void DeselectCard()
-    {
-        isSelected = false;
-
-        if(cancelButton != null)
-        {
-            cancelButton.SetActive(false);
-        }
-        
-    }
-    private void HandleObjectPlaced()
-    {
-        if(currentPlaceableObject != null)
-        {
-            currentPlaceableObject.OnPlaced -= HandleObjectPlaced;
-            currentPlaceableObject.InitiateValues(monsterData);
-            CanvasManager.Instance.ObjectPlaced(monsterData);
-            
-            Transform objectTransform = ((MonoBehaviour)currentPlaceableObject).transform;
-            PopupManager.Instance.TriggerPopup($"-{monsterData.Cost} Energy", objectTransform, new Vector3(0, 2, 0));
-            
-            currentPlaceableObject = null;
-    
-        }
-        DeselectCard();
-    }
-    
-
-
-    private void SetCardActiveState(int currentEnergy)
-    {
-        if(monsterData != null && costText != null)
-        {
-            if(currentEnergy >= monsterData.Cost)
-            {
-                //Activate Card
-                costText.color = Color.white;
-                GetComponent<Button>().interactable = true;
-            }
-            else
-            {
-                //Deactivate Card
-                costText.color = Color.red;
-                GetComponent<Button>().interactable = false;
-            }
-        }
-    }
-
-    private void SetBlockedCardState(int currentLevel)
-    {
-        if(monsterData != null && monsterData.Level <= currentLevel)
-        {
-            if(blockedOverlay != null)
-            {
-                blockedOverlay.SetActive(false);
-            }
-            GetComponent<Button>().interactable = true;
-
-            isUnblocked = true; //DEBUG PURPOSES
-        }
-        else
-        {
-            if(blockedOverlay != null)
-            {
-                blockedOverlay.SetActive(true);
-            }
-            if(unblockLevelText != null)
-            {
-                unblockLevelText.text = $"Unlocks at Level {monsterData.Level}";
-            }
-            GetComponent<Button>().interactable = false;
-
-            isUnblocked = false; //DEBUG PURPOSES
-            
-        }
-    }
-
 }

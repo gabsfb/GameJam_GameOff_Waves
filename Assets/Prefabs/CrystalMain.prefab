@@ -63,6 +63,8 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -85,9 +87,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!136 &3662110775825412234
 CapsuleCollider:
@@ -119,10 +123,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3553520645984487421}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -219,10 +223,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ec06f6f3317c1094f933d48808b8b025, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentHealth: 0
   maxHealth: 100
   healthBar: {fileID: 9139194297714856506}
-  damageMaterial: {fileID: 0}
 --- !u!114 &7944077311266951521
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -235,14 +237,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1fa6517b877d4045b159b3fb59a519c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MiniBases:
-  - {fileID: 0}
-  Soldiers:
-  - {fileID: 0}
-  NPCSoldierPrefab: {fileID: 9088365712868628120, guid: 0cd3e1a2add4f2a4696c5ba573859637, type: 3}
-  cameraController: {fileID: 0}
-  spawnSoldierPosition: {fileID: 5021707641712541255}
-  spawnPlatform: {fileID: 2367575488996158714}
+  weapon: 0
+  respawnSeconds: 10
+  healingPerSecond: 3
+  quietSeconds: 5
+  guardRadius: 12
+  formationRadius: 4
+  attackRadius: 12
+  damage: 12
+  splashRadius: 3
+  attackInterval: 1.5
+  baseSoldiers: 3
+  baseTanks: 2
 --- !u!1001 &2650692006432915507
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -295,22 +301,12 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 293427806219496649, guid: e89ae4afe91292e4db294f34832fe8bd, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e89ae4afe91292e4db294f34832fe8bd, type: 3}
---- !u!114 &2367575488996158714 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 293427806219496649, guid: e89ae4afe91292e4db294f34832fe8bd, type: 3}
-  m_PrefabInstance: {fileID: 2650692006432915507}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a4043b58aa11fce4e9c92daca62c79e7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!4 &5043105844398148962 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7004663529792507217, guid: e89ae4afe91292e4db294f34832fe8bd, type: 3}

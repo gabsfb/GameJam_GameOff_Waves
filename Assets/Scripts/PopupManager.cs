@@ -1,81 +1,43 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System.Collections;
 
 public class PopupManager : MonoBehaviour
 {
     public static PopupManager Instance { get; private set; }
-    
-    [SerializeField] private GameObject popupPrefab;
-    [SerializeField] private int poolSize = 10;
-    
-    private Queue<Popup> popupPool = new Queue<Popup>();
+    [SerializeField] GameObject popupPrefab;
+    [SerializeField] int poolSize = 10;
+    readonly Queue<Popup> pool = new();
 
-    private void Awake()
+    void Awake()
     {
-        // Singleton pattern implementation
-        if (Instance == null)
-        {
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
-        else
-        {
-            Destroy(gameObject);
-        }
+        Instance = this;
+        for (int i = 0; i < poolSize; i++) pool.Enqueue(Create());
     }
 
-    void Start()
+    void OnDestroy()
     {
-        InitializePopupPool();
+        if (Instance == this) Instance = null;
     }
-    
-    private void InitializePopupPool()
+
+    Popup Create()
     {
-        for (int i = 0; i < poolSize; i++)
-        {
-            GameObject popupObj = Instantiate(popupPrefab, transform);
-            Popup popup = popupObj.GetComponent<Popup>();
-            popup.SetPopupManager(this);
-            popupObj.SetActive(false);
-            popupPool.Enqueue(popup);
-        }
+        var popup = Instantiate(popupPrefab,transform).GetComponent<Popup>();
+        popup.SetPopupManager(this);
+        popup.gameObject.SetActive(false);
+        return popup;
     }
-    
-    public void TriggerPopup(string message, Transform worldPos, Vector3 offset = default)
+
+    public void TriggerPopup(string message, Transform target, Vector3 offset = default)
     {
-        if (popupPool.Count > 0)
-        {
-            Popup popup = popupPool.Dequeue();
-            popup.gameObject.SetActive(true);
-            popup.transform.SetParent(null);
-            popup.SetMessage(message);
-            
-            // Calcular la posición final con offset (sin crear objetos en memoria)
-            Vector3 finalPosition = worldPos.position + offset;
-            popup.ShowPopup(finalPosition);
-        }
-        else
-        {
-            // Si no hay popups disponibles, crear uno nuevo dinámicamente
-            GameObject popupObj = Instantiate(popupPrefab, transform);
-            Popup popup = popupObj.GetComponent<Popup>();
-            popup.SetPopupManager(this);
-            
-            popup.gameObject.SetActive(true);
-            popup.transform.SetParent(null);
-            popup.SetMessage(message);
-            
-            // Calcular la posición final con offset
-            Vector3 finalPosition = worldPos.position + offset;
-            popup.ShowPopup(finalPosition);
-        }
+        var popup = pool.Count > 0 ? pool.Dequeue() : Create();
+        popup.gameObject.SetActive(true);
+        popup.SetMessage(message);
+        popup.ShowPopup(target.position+offset);
     }
-    
+
     public void ReturnPopupToPool(Popup popup)
     {
-        popup.transform.SetParent(transform);
         popup.gameObject.SetActive(false);
-        popupPool.Enqueue(popup);
+        pool.Enqueue(popup);
     }
 }
